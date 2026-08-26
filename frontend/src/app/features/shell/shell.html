@@ -1,0 +1,44 @@
+<mat-toolbar class="shell__toolbar" color="primary">
+  <button matIconButton (click)="toggleSidenav()" aria-label="Toggle navigation">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="shell__brand">Assembly Lines</span>
+
+  <span class="spacer"></span>
+
+  <button matButton [matMenuTriggerFor]="accountMenu" class="shell__account">
+    <mat-icon>account_circle</mat-icon>
+    <span class="shell__email">{{ user()?.email }}</span>
+  </button>
+
+  <mat-menu #accountMenu="matMenu">
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Sign out</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<mat-sidenav-container class="shell__container">
+  <mat-sidenav class="shell__sidenav" mode="side" [opened]="sidenavOpen()" [disableClose]="true">
+    <mat-nav-list>
+      @for (item of navItems; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive
+          #active="routerLinkActive"
+          [activated]="active.isActive"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

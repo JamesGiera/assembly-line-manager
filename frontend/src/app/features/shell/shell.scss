@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.shell__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 8px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.shell__brand {
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.shell__account {
+  color: inherit;
+}
+
+.shell__container {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.shell__sidenav {
+  width: 232px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+@media (max-width: 767px) {
+  .shell__email {
+    display: none;
+  }
+
+  .shell__sidenav {
+    width: 200px;
+  }
+}

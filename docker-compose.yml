@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: assembly_lines_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: assembly
+      POSTGRES_PASSWORD: assembly
+      POSTGRES_DB: assembly_lines
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U assembly -d assembly_lines']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

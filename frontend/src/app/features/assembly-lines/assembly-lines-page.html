@@ -1,0 +1,130 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Assembly lines</h1>
+      <p class="page__subtitle">
+        Each line belongs to one product and holds an ordered set of workstations.
+      </p>
+    </div>
+
+    <button matButton="filled" color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      New assembly line
+    </button>
+  </header>
+
+  <form [formGroup]="filterForm" class="filters surface-card">
+    <mat-form-field appearance="outline" class="filters__field">
+      <mat-label>Product</mat-label>
+      <mat-select formControlName="productId" (selectionChange)="applyFilters()">
+        <mat-option [value]="null">All products</mat-option>
+        @for (product of productOptions(); track product.id) {
+          <mat-option [value]="product.id">{{ product.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__field">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="active" (selectionChange)="applyFilters()">
+        <mat-option [value]="null">All statuses</mat-option>
+        <mat-option [value]="true">Active only</mat-option>
+        <mat-option [value]="false">Inactive only</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      matButton
+      type="button"
+      class="filters__clear"
+      (click)="clearFilters()"
+      [disabled]="!hasFilters()"
+    >
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear filters
+    </button>
+  </form>
+
+  <div class="surface-card">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (loadError(); as message) {
+      <app-error-state [message]="message" (retry)="load()" />
+    } @else if (!loading() && rows().length === 0) {
+      <app-empty-state
+        icon="linear_scale"
+        [title]="hasFilters() ? 'No assembly lines match these filters' : 'No assembly lines yet'"
+        [hint]="
+          hasFilters()
+            ? 'Clear the filters to see every line.'
+            : 'Create a line and then allocate workstations to it.'
+        "
+      />
+    } @else {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="rows()" class="data-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let line">{{ line.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="product">
+            <th mat-header-cell *matHeaderCellDef>Product</th>
+            <td mat-cell *matCellDef="let line">{{ line.product.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="active">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let line">
+              <span class="status" [class.status--active]="line.active">
+                {{ line.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="workstationCount">
+            <th mat-header-cell *matHeaderCellDef>Workstations</th>
+            <td mat-cell *matCellDef="let line">{{ line.workstationCount }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+            <td mat-cell *matCellDef="let line">
+              <div class="row-actions">
+                <a
+                  matButton
+                  [routerLink]="['/assembly-lines', line.id, 'workstations']"
+                  matTooltip="Manage the workstations of this line"
+                >
+                  <mat-icon>reorder</mat-icon>
+                  Manage Workstations
+                </a>
+                <button
+                  matIconButton
+                  (click)="openForm(line)"
+                  matTooltip="Edit assembly line"
+                  aria-label="Edit assembly line"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  matIconButton
+                  (click)="remove(line)"
+                  matTooltip="Delete assembly line"
+                  aria-label="Delete assembly line"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    }
+  </div>
+</section>

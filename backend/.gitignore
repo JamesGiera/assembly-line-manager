@@ -1,0 +1,12 @@
+/node_modules
+/dist
+/coverage
+/src/generated
+
+# Real environment files never belong in the repository — only the *.example ones do.
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+*.log

@@ -1,0 +1,54 @@
+@if (saving()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<h2 mat-dialog-title>{{ isEdit ? 'Edit assembly line' : 'New assembly line' }}</h2>
+
+<mat-dialog-content>
+  @if (errorMessage(); as message) {
+    <p class="dialog-error" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" id="assembly-line-form" class="form-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" placeholder="Convey line" cdkFocusInitial />
+      <mat-hint>Unique within the selected product.</mat-hint>
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      } @else if (form.controls.name.hasError('maxlength')) {
+        <mat-error>Name must be at most 120 characters</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Product</mat-label>
+      <mat-select formControlName="productId">
+        @for (product of products; track product.id) {
+          <mat-option [value]="product.id">{{ product.name }}</mat-option>
+        }
+      </mat-select>
+      @if (products.length === 0) {
+        <mat-hint>No products yet — create one on the Products page first.</mat-hint>
+      }
+      @if (form.controls.productId.hasError('required')) {
+        <mat-error>Product is required</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-checkbox formControlName="active">Line is active</mat-checkbox>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="cancel()" [disabled]="saving()">Cancel</button>
+  <button
+    matButton="filled"
+    color="primary"
+    type="submit"
+    form="assembly-line-form"
+    [disabled]="saving() || products.length === 0"
+  >
+    {{ isEdit ? 'Save changes' : 'Create' }}
+  </button>
+</mat-dialog-actions>

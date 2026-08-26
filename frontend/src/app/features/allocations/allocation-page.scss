@@ -1,0 +1,148 @@
+.back-link {
+  margin-left: -12px;
+  margin-bottom: 4px;
+}
+
+.allocation {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.allocation__panel {
+  padding-bottom: 8px;
+}
+
+.allocation__panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 16px 8px;
+}
+
+.allocation__panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.allocation__panel-hint {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  max-width: 46ch;
+}
+
+.allocation__order-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.allocation__dirty {
+  margin: 0 16px 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font-size: 0.8125rem;
+}
+
+.allocation__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.allocation__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 10px;
+  background: var(--mat-sys-surface);
+}
+
+.allocation__handle {
+  cursor: grab;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.allocation__handle:active {
+  cursor: grabbing;
+}
+
+.allocation__position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.allocation__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.allocation__name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allocation__meta {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allocation__add {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 16px 16px;
+}
+
+/* --- CDK drag & drop feedback ------------------------------------------- */
+
+.allocation__placeholder {
+  height: 46px;
+  border: 2px dashed var(--mat-sys-outline);
+  border-radius: 10px;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--mat-sys-level3);
+  border-radius: 10px;
+  background: var(--mat-sys-surface);
+  opacity: 0.95;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .allocation__item:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (max-width: 959px) {
+  .allocation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

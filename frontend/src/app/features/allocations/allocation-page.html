@@ -1,0 +1,158 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <a matButton routerLink="/assembly-lines" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        All assembly lines
+      </a>
+
+      <h1 class="page__title">{{ line()?.name ?? 'Assembly line' }}</h1>
+      <p class="page__subtitle">
+        @if (line(); as current) {
+          Product: <strong>{{ current.product.name }}</strong> ·
+          {{ current.active ? 'Active' : 'Inactive' }} · {{ allocated().length }} workstation(s)
+        } @else {
+          Loading line details…
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (loadError(); as message) {
+    <div class="surface-card">
+      <app-error-state [message]="message" (retry)="load()" />
+    </div>
+  } @else {
+    <div class="allocation">
+      <div class="surface-card allocation__panel">
+        <div class="allocation__panel-header">
+          <div>
+            <h2 class="allocation__panel-title">Allocated workstations</h2>
+            <p class="allocation__panel-hint">
+              Drag the handle to reorder, then save. The order is the sequence on the line.
+            </p>
+          </div>
+
+          @if (orderDirty()) {
+            <div class="allocation__order-actions">
+              <button matButton type="button" (click)="discardOrder()" [disabled]="saving()">
+                Discard
+              </button>
+              <button
+                matButton="filled"
+                color="primary"
+                type="button"
+                (click)="saveOrder()"
+                [disabled]="saving()"
+              >
+                <mat-icon>save</mat-icon>
+                Save order
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (busy()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        @if (orderDirty()) {
+          <p class="allocation__dirty" role="status">
+            Unsaved order — the new sequence is not stored until you press "Save order".
+          </p>
+        }
+
+        @if (!loading() && allocated().length === 0) {
+          <app-empty-state
+            icon="reorder"
+            title="No workstations allocated"
+            hint="Pick an existing workstation on the right to add it to this line."
+          />
+        } @else {
+          <ul
+            class="allocation__list"
+            cdkDropList
+            (cdkDropListDropped)="drop($event)"
+            [cdkDropListDisabled]="saving()"
+          >
+            @for (allocation of allocated(); track allocation.workstationId; let index = $index) {
+              <li class="allocation__item" cdkDrag [cdkDragData]="allocation">
+                <div class="allocation__placeholder" *cdkDragPlaceholder></div>
+
+                <button
+                  matIconButton
+                  cdkDragHandle
+                  class="allocation__handle"
+                  type="button"
+                  matTooltip="Drag to reorder"
+                  aria-label="Drag to reorder"
+                >
+                  <mat-icon>drag_indicator</mat-icon>
+                </button>
+
+                <span class="allocation__position">{{ index + 1 }}</span>
+
+                <span class="allocation__text">
+                  <span class="allocation__name">{{ allocation.name }}</span>
+                  <span class="allocation__meta"
+                    >{{ allocation.shortName }} · {{ allocation.pcName }}</span
+                  >
+                </span>
+
+                <button
+                  matIconButton
+                  type="button"
+                  (click)="removeAllocation(allocation)"
+                  [disabled]="saving()"
+                  matTooltip="Remove from this line"
+                  aria-label="Remove from this line"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="surface-card allocation__panel allocation__panel--side">
+        <div class="allocation__panel-header">
+          <div>
+            <h2 class="allocation__panel-title">Add a workstation</h2>
+            <p class="allocation__panel-hint">
+              Only existing workstations can be allocated; new ones are created on the Workstations
+              page.
+            </p>
+          </div>
+        </div>
+
+        <div class="allocation__add">
+          <mat-form-field appearance="outline" class="allocation__add-field">
+            <mat-label>Workstation</mat-label>
+            <mat-select [formControl]="workstationToAdd">
+              @for (workstation of availableWorkstations(); track workstation.id) {
+                <mat-option [value]="workstation.id">
+                  {{ workstation.name }} ({{ workstation.shortName }})
+                </mat-option>
+              }
+            </mat-select>
+            @if (availableWorkstations().length === 0) {
+              <mat-hint>Every workstation is already on this line.</mat-hint>
+            }
+          </mat-form-field>
+
+          <button
+            matButton="filled"
+            color="primary"
+            type="button"
+            (click)="addWorkstation()"
+            [disabled]="workstationToAdd.value === null || saving()"
+          >
+            <mat-icon>add</mat-icon>
+            Add to line
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

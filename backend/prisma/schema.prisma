@@ -1,0 +1,88 @@
+// Prisma schema for the Assembly Lines management system.
+//
+// Naming: the database uses snake_case throughout (`short_name`, `pc_name`,
+// `assembly_line_id`, ...), matching the field names in the task description.
+// The generated client keeps camelCase, so the TypeScript code and the JSON API
+// are unaffected by the mapping.
+//
+// Delete strategy (see README > Design decisions):
+//   Product      -> Restrict: a product that still has assembly lines cannot be deleted.
+//   AssemblyLine -> Cascade:  deleting a line removes its allocations (they are meaningless
+//                             without the line), the workstations themselves survive.
+//   Workstation  -> Restrict: a workstation still allocated to a line cannot be deleted,
+//                             so nobody silently drops a station out of a running line.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Product {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  assemblyLines AssemblyLine[]
+
+  @@map("products")
+}
+
+model AssemblyLine {
+  id          Int                       @id @default(autoincrement())
+  name        String
+  active      Boolean                   @default(true)
+  productId   Int                       @map("product_id")
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+  product     Product                   @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  allocations AssemblyLineWorkstation[]
+
+  @@unique([productId, name])
+  @@index([productId])
+  @@index([active])
+  @@map("assembly_lines")
+}
+
+model Workstation {
+  id          Int                       @id @default(autoincrement())
+  shortName   String                    @unique @map("short_name")
+  name        String
+  pcName      String                    @map("pc_name")
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+  allocations AssemblyLineWorkstation[]
+
+  @@index([name])
+  @@map("workstations")
+}
+
+/// Join table carrying the ordering of workstations inside one assembly line.
+model AssemblyLineWorkstation {
+  assemblyLineId Int          @map("assembly_line_id")
+  workstationId  Int          @map("workstation_id")
+  position       Int
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  assemblyLine   AssemblyLine @relation(fields: [assemblyLineId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  workstation    Workstation  @relation(fields: [workstationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([assemblyLineId, workstationId])
+  @@unique([assemblyLineId, position])
+  @@index([workstationId])
+  @@map("assembly_line_workstations")
+}
